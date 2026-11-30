@@ -135,3 +135,52 @@ def test_clock_multiple_ticks_overflow():
     # Tick again - should go to 13:00:01
     c.tick()
     assert c._second == 1
+
+
+def test_clock_integration_gear_train():
+    """Test that ticking advances the gear train."""
+    c = Clock()
+    c.set_time(12, 0, 0)
+    
+    # Get initial escape rotation
+    initial_escape_rotation = c._escape_rotation
+    
+    # Tick once
+    c.tick()
+    
+    # Escape rotation should advance by 1/8 (1 tooth)
+    expected_escape_rotation = initial_escape_rotation + 1.0 / 8.0
+    assert abs(c._escape_rotation - expected_escape_rotation) < 0.001
+
+
+def test_clock_integration_escapement():
+    """Test that escapement is used during ticking."""
+    c = Clock()
+    c.set_time(12, 0, 0)
+    
+    # Escapement should be unlocked after set_time
+    assert not c.escapement.locked
+    
+    # Tick should lock the escapement
+    c.tick()
+    assert c.escapement.locked  # Should be locked after tick
+    
+    # Another tick should unlock then lock again
+    c.tick()
+    assert c.escapement.locked
+
+
+def test_clock_integration_hands():
+    """Test that hands move according to gear train."""
+    c = Clock()
+    c.set_time(6, 0, 0)
+    
+    # Get initial second hand position
+    initial_second_pos = c.hands.second.position
+    
+    # Tick once - second hand should advance by 1/8 (one tooth of escape wheel)
+    c.tick()
+    
+    # Second hand should have moved by 1/8 of a revolution
+    expected_second_pos = (initial_second_pos + 1.0 / 8.0) % 1.0
+    assert abs(c.hands.second.position - expected_second_pos) < 0.001
