@@ -87,9 +87,8 @@ def test_clockhands_set_time():
     
     # Hour 12 wraps to 0 on the clock face
     assert ch.hour.position == 0.0
-    assert ch.minute.position == 30.0
-    assert ch.second.position == 45.0
-
+    assert ch.minute.position == 0.5  # 30/60 = 0.5
+    assert ch.second.position == 0.75  # 45/60 = 0.75
 
 def test_clockhands_set_time_zero():
     """Test setting time to 00:00:00."""
@@ -107,10 +106,9 @@ def test_clockhands_set_time_23():
     ch.set_time(23, 59, 59)
     
     # Hour should wrap to 11 (23 % 12)
-    assert ch.hour.position == 11.0
-    assert ch.minute.position == 59.0
-    assert ch.second.position == 59.0
-
+    assert ch.hour.position == 11.0 / 12.0  # 11/12 ≈ 0.917
+    assert ch.minute.position == 59.0 / 60.0  # 59/60 ≈ 0.983
+    assert ch.second.position == 59.0 / 60.0  # 59/60 ≈ 0.983
 
 def test_clockhands_get_ascii():
     """Test ASCII representation."""
